@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>মিল ট্র্যাকার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1D9E75;--teal-dark:#085041;--teal-light:#E1F5EE;--teal-mid:#0F6E56;
+  --amber:#BA7517;--amber-dark:#633806;--amber-light:#FAEEDA;
+  --red-dark:#791F1F;--red-light:#FCEBEB;
+  --blue-dark:#0C447C;--blue-light:#E6F1FB;
+  --bg:#F7F8F6;--card:#fff;--border:#e4e8e3;--border2:#d0d6cc;
+  --text:#1a1e19;--text2:#5a6358;--text3:#8a9488;
+  --font:'Hind Siliguri',sans-serif;
+}
+html{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+body{min-height:100vh}
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100vh}
+.topbar{background:var(--teal-dark);color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:18px;font-weight:600;letter-spacing:-0.2px}
+.topbar-sub{font-size:12px;opacity:.7;margin-top:1px}
+.ramadan-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:500}
+.main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:1rem 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.25rem;font-size:14px;font-weight:500;cursor:pointer;color:var(--text2);border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:#f0f4ef;color:var(--text)}
+.nav-item.active{background:var(--teal-light);color:var(--teal-dark);border-left-color:var(--teal)}
+.nav-icon{width:18px;height:18px;opacity:.7;flex-shrink:0}
+.nav-item.active .nav-icon{opacity:1}
+.nav-section{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:16px 1.25rem 6px}
+.content{padding:1.5rem;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:1.25rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:1rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.25rem}
+.metric{border-radius:10px;padding:1rem 1.1rem}
+.metric-bg{background:#f4f6f3}.metric-teal{background:var(--teal-light)}.metric-amber{background:var(--amber-light)}.metric-red{background:var(--red-light)}.metric-blue{background:var(--blue-light)}
+.metric-label{font-size:11px;font-weight:500;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.metric-teal .metric-label{color:var(--teal-mid)}.metric-amber .metric-label{color:var(--amber)}.metric-red .metric-label{color:#a32d2d}.metric-blue .metric-label{color:#185FA5}
+.metric-value{font-size:22px;font-weight:600;color:var(--text)}
+.metric-teal .metric-value{color:var(--teal-dark)}.metric-amber .metric-value{color:var(--amber-dark)}.metric-red .metric-value{color:var(--red-dark)}.metric-blue .metric-value{color:var(--blue-dark)}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.meal-breakdown{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.meal-stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;text-align:center;min-width:80px}
+.meal-stat-count{font-size:22px;font-weight:600;color:var(--teal-dark)}.meal-stat-label{font-size:12px;color:var(--text2);margin-top:2px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2)}
+input[type=text],input[type=number],input[type=date],select,textarea{font-family:var(--font);width:100%;padding:8px 10px;font-size:13px;border:1px solid var(--border2);border-radius:8px;background:#fafbf9;color:var(--text);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{resize:vertical;min-height:110px;line-height:1.7}
+.btn{font-family:var(--font);padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--card);color:var(--text);transition:all .15s}
+.btn:hover{background:#f0f4ef}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}.btn-primary:hover{background:var(--teal-mid)}
+.btn-danger{color:#a32d2d;border-color:#f7c1c1}.btn-danger:hover{background:var(--red-light)}
+.btn-full{width:100%;margin-top:10px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-label-text{font-size:14px;color:var(--text)}
+.toggle{position:relative;width:38px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#d0d6cc;border-radius:22px;cursor:pointer;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.toggle-slider{background:var(--teal)}
+input:checked+.toggle-slider:before{transform:translateX(16px)}
+.date-nav{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.date-nav-btn{width:32px;height:32px;border:1px solid var(--border2);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.date-nav-btn:hover{background:#f0f4ef}
+.date-nav-label{flex:1;font-size:14px;font-weight:500;color:var(--text)}
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:1rem}
+.meal-card{border:1.5px solid var(--border);border-radius:10px;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;background:#fafbf9;transition:all .15s;user-select:none;position:relative}
+.meal-card:hover{border-color:var(--teal);background:var(--teal-light)}
+.meal-card.active{border-color:var(--teal);background:var(--teal-light)}
+.meal-card.active .meal-card-name,.meal-card.active .meal-card-price{color:var(--teal-dark)}
+.meal-card-ramadan{border-color:#e8d5b0}
+.meal-card-ramadan.active{border-color:var(--amber);background:var(--amber-light)}
+.meal-card-ramadan.active .meal-card-name,.meal-card-ramadan.active .meal-card-price{color:var(--amber-dark)}
+.meal-check{display:none;position:absolute;top:6px;right:6px;width:18px;height:18px;background:var(--teal);border-radius:50%;align-items:center;justify-content:center}
+.meal-card.active .meal-check{display:flex}
+.meal-card-ramadan.active .meal-check{background:var(--amber)}
+.meal-check-svg{width:10px;height:10px;stroke:#fff;stroke-width:2.5;fill:none}
+.meal-icon{font-size:22px}.meal-card-name{font-size:13px;font-weight:500;color:var(--text)}.meal-card-price{font-size:11px;color:var(--text3)}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500}
+.badge-morning{background:#E6F1FB;color:#0C447C}.badge-noon{background:#EAF3DE;color:#27500A}.badge-night{background:#EEEDFE;color:#3C3489}
+.badge-iftar{background:var(--amber-light);color:var(--amber-dark)}.badge-sehri{background:#FAEEDA;color:#633806}
+.badge-cash{background:#EAF3DE;color:#27500A}.badge-mobile{background:#E6F1FB;color:#0C447C}
+.history-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.history-item:last-child{border-bottom:none}
+.hi-date{font-size:12px;color:var(--text2);min-width:90px}.hi-meals{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.hi-amount{font-size:14px;font-weight:600;color:var(--teal-dark);white-space:nowrap}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}.del-btn:hover{color:#a32d2d}
+.pay-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.pay-item:last-child{border-bottom:none}
+.pi-date{font-size:12px;color:var(--text2);min-width:85px}.pi-name{font-size:13px;color:var(--text);flex:1}
+.pi-amount{font-size:14px;font-weight:600;color:var(--teal-dark)}
+.pi-btn{font-family:var(--font);background:none;border:1px solid var(--border2);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--text2);cursor:pointer}.pi-btn:hover{background:#f0f4ef}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;border:1px solid var(--border);padding:1.5rem;width:100%;max-width:420px}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1rem}
+.modal-body{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:1rem}
+.modal-actions{display:flex;gap:8px}.modal-actions .btn{flex:1}
+.voucher-overlay{display:none;min-height:200px;background:rgba(0,0,0,.52);z-index:300;align-items:flex-start;justify-content:center;padding:2rem 1rem;border-radius:12px;margin-bottom:1rem}
+.voucher-overlay.open{display:flex}
+.voucher-wrap{width:100%;max-width:560px}
+.voucher-doc{background:#fff;border-radius:16px;padding:2rem 2.2rem;border:1px solid #ddd;font-family:var(--font);color:#1a1a1a}
+.v-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:2px solid var(--teal)}
+.v-org{font-size:20px;font-weight:700;color:var(--teal-dark)}.v-sub{font-size:11px;color:#888;margin-top:3px}
+.v-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;text-align:right}.v-no{font-size:13px;font-weight:700;color:var(--teal);margin-top:2px;text-align:right}
+.v-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8faf8;border-radius:10px;padding:1rem;margin-bottom:1.5rem}
+.v-meta-key{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.v-meta-val{font-size:13px;font-weight:600;color:#1a1a1a}
+.v-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem}
+.v-table th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#888;padding:7px 8px;border-bottom:1px solid #e8e8e8;text-align:left}
+.v-table td{font-size:13px;padding:8px 8px;border-bottom:1px solid #f4f4f4;color:#1a1a1a}
+.v-table td:last-child,.v-table th:last-child{text-align:right}
+.v-table tr:last-child td{border-bottom:none}
+.v-subtotal-row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #e8e8e8;font-size:13px}
+.v-total-box{background:var(--teal-light);border-radius:10px;padding:14px 18px;margin-bottom:1.2rem}
+.v-total-main{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.v-total-label{font-size:13px;color:var(--teal-dark);font-weight:600}.v-total-amt{font-size:24px;font-weight:700;color:var(--teal-dark)}
+.v-balance-row{display:flex;justify-content:space-between;font-size:12px;padding-top:8px;margin-top:8px;border-top:1px solid #b8dfd0}
+.v-balance-ok{color:var(--teal-dark);font-weight:600}
+.v-balance-due{color:#a32d2d;font-weight:600}
+.v-balance-advance{color:#633806;font-weight:600}
+.v-note-box{background:#f8faf8;border-radius:8px;padding:10px 14px;margin-bottom:1.5rem}
+.v-note-key{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.v-note-val{font-size:13px}
+.v-method-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600}
+.v-cash{background:#EAF3DE;color:#27500A}.v-mobile{background:#E6F1FB;color:#0C447C}
+.v-paid-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}
+.v-paid-inner{display:inline-block;border:3px solid var(--teal);border-radius:10px;padding:8px 32px}
+.v-paid-text{font-size:22px;font-weight:700;color:var(--teal-dark);letter-spacing:4px}
+.v-paid-sub{font-size:11px;color:var(--teal-mid);letter-spacing:1px;margin-top:2px}
+.v-due-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}
+.v-due-inner{display:inline-block;border:3px solid #E24B4A;border-radius:10px;padding:8px 32px}
+.v-due-text{font-size:22px;font-weight:700;color:#791F1F;letter-spacing:4px}
+.v-due-sub{font-size:11px;color:#a32d2d;letter-spacing:1px;margin-top:2px}
+.v-advance-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}
+.v-advance-inner{display:inline-block;border:3px solid var(--amber);border-radius:10px;padding:8px 32px}
+.v-advance-text{font-size:20px;font-weight:700;color:var(--amber-dark);letter-spacing:2px}
+.v-advance-sub{font-size:11px;color:var(--amber);letter-spacing:1px;margin-top:2px}
+.v-actions{display:flex;gap:8px;margin-top:12px}
+.v-action-btn{flex:1;font-family:var(--font);padding:10px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #ccc;background:#fff;color:#1a1a1a;transition:all .15s}
+.v-action-btn:hover{background:#f0f4ef}.v-action-btn.v-primary{background:var(--teal-dark);color:#fff;border-color:var(--teal-dark)}.v-action-btn.v-primary:hover{background:var(--teal-mid)}
+.filter-row{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-row select{max-width:140px}
+.empty{text-align:center;padding:2rem;color:var(--text3);font-size:13px}
+.prices-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.price-item{display:flex;flex-direction:column;gap:5px}
+.price-label{font-size:12px;font-weight:500;color:var(--text2)}
+.price-input-wrap{display:flex;align-items:center;gap:6px}
+.price-input-wrap input{max-width:80px}
+.price-input-wrap span{font-size:13px;color:var(--text2)}
+
+/* ===== CALENDAR BULK ENTRY ===== */
+.cal-wrap{margin-bottom:1rem}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.cal-nav-btn{width:32px;height:32px;border:1px solid var(--border2);border-radius:8px;background:#fafbf9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cal-nav-btn:hover{background:#f0f4ef}
+.cal-month-label{font-size:15px;font-weight:600;color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-header{text-align:center;font-size:11px;font-weight:600;color:var(--text3);padding:4px 0}
+.cal-day{border:1px solid var(--border);border-radius:8px;padding:6px 4px;text-align:center;cursor:pointer;transition:all .15s;min-height:44px;position:relative;background:#fafbf9}
+.cal-day:hover{border-color:var(--teal);background:var(--teal-light)}
+.cal-day.selected{border-color:var(--teal);background:var(--teal-light)}
+.cal-day.has-entry{border-color:#9FE1CB}
+.cal-day.other-month{opacity:.35;cursor:default}
+.cal-day.other-month:hover{border-color:var(--border);background:#fafbf9}
+.cal-day.today{font-weight:700;color:var(--teal-dark)}
+.cal-day-num{font-size:13px;font-weight:500;color:var(--text)}
+.cal-day.selected .cal-day-num{color:var(--teal-dark)}
+.cal-day-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);margin:3px auto 0}
+.cal-day.selected .cal-day-dot{background:var(--teal-dark)}
+.cal-selected-info{background:#f4f6f3;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:var(--text2);line-height:1.7}
+.cal-meal-select{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.cal-meal-btn{padding:7px 14px;border:1.5px solid var(--border2);border-radius:8px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;background:#fafbf9;color:var(--text);transition:all .15s}
+.cal-meal-btn:hover{border-color:var(--teal);color:var(--teal-dark)}
+.cal-meal-btn.active{border-color:var(--teal);background:var(--teal-light);color:var(--teal-dark)}
+.cal-meal-btn.ramadan-meal{border-color:#e8d5b0}
+.cal-meal-btn.ramadan-meal.active{border-color:var(--amber);background:var(--amber-light);color:var(--amber-dark)}
+.bulk-result{font-size:13px;color:var(--teal-dark);margin-top:8px;font-weight:500}
+
+@media(max-width:640px){.main{grid-template-columns:1fr}.sidebar{display:none}.mobile-tabs{display:flex}}
+.mobile-tabs{display:none;background:var(--card);border-top:1px solid var(--border);position:fixed;bottom:0;left:0;right:0;z-index:90}
+.mobile-tab{flex:1;padding:10px 4px;font-family:var(--font);font-size:11px;font-weight:500;color:var(--text3);border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mobile-tab.active{color:var(--teal)}
+.mobile-tab svg{width:20px;height:20px}
+@media(max-width:640px){.content{padding:1rem;padding-bottom:80px}}
+@media print{.topbar,.sidebar,.mobile-tabs,.no-print{display:none!important}.voucher-overlay{position:static;background:none;padding:0}.voucher-wrap{max-width:100%}.voucher-doc{border:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div><div class="topbar-title">মিল ট্র্যাকার</div><div class="topbar-sub">দৈনিক খাবারের হিসাব</div></div>
+    <div id="ramadanPill" style="display:none" class="ramadan-pill">রমজান মোড সক্রিয়</div>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="nav-section">প্রধান মেনু</div>
+      <div class="nav-item active" onclick="goPage('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ড্যাশবোর্ড
+      </div>
+      <div class="nav-item" onclick="goPage('entry')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>মিল এন্ট্রি
+      </div>
+      <div class="nav-item" onclick="goPage('bulk')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>বাল্ক এন্ট্রি
+      </div>
+      <div class="nav-item" onclick="goPage('history')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>ইতিহাস
+      </div>
+      <div class="nav-item" onclick="goPage('payment')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>পেমেন্ট
+      </div>
+      <div class="nav-section">সেটিংস</div>
+      <div class="nav-item" onclick="goPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>সেটিংস
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-title">ড্যাশবোর্ড</div>
+        <div class="filter-row">
+          <select id="dashMonth" onchange="renderDash()"></select>
+          <select id="dashYear" onchange="renderDash()"></select>
+        </div>
+        <div class="card-title" style="margin-bottom:10px">এই মাসের মিল বিভাজন</div>
+        <div id="mealBreakdown" class="meal-breakdown"></div>
+        <div id="dashMetrics" class="metrics"></div>
+        <div class="card">
+          <div class="card-title">পেমেন্ট ইতিহাস (এই মাস)</div>
+          <div id="dashPayHistory"></div>
+        </div>
+      </div>
+
+      <!-- ENTRY -->
+      <div class="page" id="page-entry">
+        <div class="page-title">মিল এন্ট্রি</div>
+        <div class="card">
+          <div class="card-title">তারিখ ও বেলা নির্বাচন</div>
+          <div class="date-nav">
+            <button class="date-nav-btn" onclick="changeDate(-1)">‹</button>
+            <div class="date-nav-label" id="dateLabel"></div>
+            <button class="date-nav-btn" onclick="changeDate(1)">›</button>
+            <input type="date" id="dateInput" onchange="onDateInput(this.value)" style="max-width:160px">
+          </div>
+          <div class="meal-grid" id="mealGrid"></div>
+          <button class="btn btn-primary btn-full" onclick="saveEntry()">সংরক্ষণ করুন</button>
+        </div>
+      </div>
+
+      <!-- BULK CALENDAR ENTRY -->
+      <div class="page" id="page-bulk">
+        <div class="page-title">বাল্ক মিল এন্ট্রি — ক্যালেন্ডার</div>
+        <div class="card">
+          <div class="card-title">ধাপ ১ — তারিখ বাছাই করুন (একাধিক)</div>
+          <div class="cal-wrap">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+              <div class="cal-month-label" id="calMonthLabel"></div>
+              <button class="cal-nav-btn" onclick="calNext()">›</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div id="calSelInfo" class="cal-selected-info"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">ধাপ ২ — বেলা নির্বাচন করুন</div>
+          <div class="cal-meal-select" id="calMealSelect"></div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:1rem">নির্বাচিত সব তারিখে এই বেলাগুলো যোগ হবে।</div>
+          <button class="btn btn-primary" onclick="applyBulkCal()">নির্বাচিত তারিখে মিল সংরক্ষণ করুন</button>
+          <button class="btn" onclick="clearCalSel()" style="margin-left:8px">তারিখ বাছাই বাতিল</button>
+          <div class="bulk-result" id="calBulkResult"></div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="page" id="page-history">
+        <div class="page-title">মিলের ইতিহাস</div>
+        <div class="filter-row">
+          <select id="histMonth" onchange="renderHistory()"></select>
+          <select id="histYear" onchange="renderHistory()"></select>
+        </div>
+        <div class="card"><div id="historyList"></div></div>
+      </div>
+
+      <!-- PAYMENT -->
+      <div class="page" id="page-payment">
+        <div class="page-title">পেমেন্ট</div>
+        <div class="card">
+          <div class="card-title">নতুন পেমেন্ট</div>
+          <div class="filter-row" style="margin-bottom:.5rem">
+            <select id="payTillMonth"></select>
+            <select id="payTillYear"></select>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:1rem">উপরে মাস বাছাই করলে সেই মাস পর্যন্ত সকল বকেয়া একসাথে হিসাব হবে।</div>
+          <div class="form-row">
+            <div class="form-group"><div class="form-label">প্রদানকারীর নাম</div><input type="text" id="payerName" placeholder="নাম লিখুন"></div>
+            <div class="form-group"><div class="form-label">পরিশোধ পদ্ধতি</div>
+              <select id="payMethod" onchange="toggleProvider()">
+                <option value="cash">ক্যাশ</option>
+                <option value="mobile">মোবাইল ব্যাংকিং</option>
+              </select>
+            </div>
+            <div class="form-group" id="providerWrap" style="display:none"><div class="form-label">সার্ভিস</div>
+              <select id="mobileProvider"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><div class="form-label">নোট</div><input type="text" id="payNote" placeholder="যেমন: মার্চ-এপ্রিলের বিল"></div>
+            <div class="form-group" style="max-width:160px"><div class="form-label">পরিমাণ (টাকা)</div><input type="number" id="payAmount" placeholder="স্বয়ংক্রিয়" min="0"></div>
+          </div>
+          <div id="payPreview" style="font-size:13px;color:var(--text2);margin:10px 0;padding:10px 12px;background:#f4f6f3;border-radius:8px;line-height:1.7"></div>
+          <button class="btn btn-primary" onclick="openPayModal()">বিল পরিশোধ ও ভাউচার তৈরি</button>
+        </div>
+        <div class="card"><div class="card-title">পেমেন্ট ইতিহাস</div><div id="paymentHistory"></div></div>
+        <!-- Voucher panel -->
+        <div class="voucher-overlay no-print" id="voucherOverlay">
+          <div class="voucher-wrap">
+            <div class="voucher-doc" id="voucherDoc"></div>
+            <div class="v-actions" style="margin-top:12px">
+              <button class="v-action-btn" onclick="closeVoucher()">বন্ধ করুন</button>
+              <button class="v-action-btn" onclick="printVoucher()">প্রিন্ট করুন</button>
+              <button class="v-action-btn v-primary" onclick="savePDF()">PDF সেভ করুন</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-title">সেটিংস</div>
+        <div class="card"><div class="card-title">প্রতি বেলার দাম</div><div class="prices-grid" id="pricesGrid"></div></div>
+        <div class="card">
+          <div class="card-title">রমজান মোড</div>
+          <div class="toggle-row">
+            <span class="toggle-label-text">রমজান / রোযার মাস সক্রিয় করুন</span>
+            <label class="toggle"><input type="checkbox" id="ramadanToggle" onchange="toggleRamadan()"><span class="toggle-slider"></span></label>
+          </div>
+          <div style="font-size:12px;color:var(--text2);margin-top:10px">রমজান মোড চালু থাকলে সেহরি ও ইফতার বেলা যোগ হবে, সকালের নাস্তা সরে যাবে।</div>
+        </div>
+        <div class="card">
+          <div class="card-title">ডেটা ম্যানেজমেন্ট</div>
+          <button class="btn btn-danger" onclick="clearMeals()">সব মিল ডেটা মুছুন</button>&nbsp;
+          <button class="btn btn-danger" onclick="clearPayments()">সব পেমেন্ট মুছুন</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="mobile-tabs">
+    <button class="mobile-tab active" onclick="goPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>ড্যাশ
+    </button>
+    <button class="mobile-tab" onclick="goPage('entry')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>এন্ট্রি
+    </button>
+    <button class="mobile-tab" onclick="goPage('payment')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>পেমেন্ট
+    </button>
+    <button class="mobile-tab" onclick="goPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>সেটিংস
+    </button>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay no-print" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title">পেমেন্ট নিশ্চিত করুন</div>
+    <div class="modal-body" id="confirmBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">বাতিল</button>
+      <button class="btn btn-primary" onclick="doPayment()">নিশ্চিত করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voucher panel rendered inside page-payment -->
+
+
+<script>
+const MKEY='meal_tracker_v2',PKEY='meal_payments_v1';
+let S={meals:{},prices:{সকাল:40,দুপুর:80,রাত:80,ইফতার:60,সেহরি:40},ramadan:false};
+let payments=[];
+let currentDate=new Date();
+let selectedMeals=new Set();
+let pendingPay=null;
+// Calendar bulk state
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let calSelected=new Set();
+let calBulkMeals=new Set();
+
+const BN_MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const BN_DAYS=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const BN_DAYS_SHORT=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+
+function pad(n){return String(n).padStart(2,'0')}
+function dsOf(y,m,d){return `${y}-${pad(m)}-${pad(d)}`}
+function ds(d){return dsOf(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function fmtDate(d){return `${BN_DAYS[d.getDay()]}, ${d.getDate()} ${BN_MONTHS[d.getMonth()]} ${d.getFullYear()}`}
+function fmtShort(s){const[y,m,d]=s.split('-');return `${parseInt(d)} ${BN_MONTHS[parseInt(m)-1].slice(0,3)} ${y}`}
+
+function loadData(){
+  try{const d=localStorage.getItem(MKEY);if(d){const p=JSON.parse(d);S={...S,...p};S.meals=p.meals||{};}}catch(e){}
+  try{const d=localStorage.getItem(PKEY);if(d)payments=JSON.parse(d);}catch(e){}
+}
+function saveData(){try{localStorage.setItem(MKEY,JSON.stringify(S));}catch(e){}}
+function savePays(){try{localStorage.setItem(PKEY,JSON.stringify(payments));}catch(e){}}
+
+function getMealList(){
+  if(S.ramadan)return[{k:'সেহরি',i:'🌙',r:true},{k:'ইফতার',i:'🌅',r:true},{k:'দুপুর',i:'☀️',r:false},{k:'রাত',i:'🌃',r:false}];
+  return[{k:'সকাল',i:'🍳',r:false},{k:'দুপুর',i:'☀️',r:false},{k:'রাত',i:'🌃',r:false}];
+}
+
+function initSelects(){
+  const now=new Date(),cy=now.getFullYear();
+  const years=[cy-2,cy-1,cy,cy+1].map(y=>`<option value="${y}" ${y===cy?'selected':''}>${y}</option>`).join('');
+  const months=BN_MONTHS.map((m,i)=>`<option value="${i+1}" ${i===now.getMonth()?'selected':''}>${m}</option>`).join('');
+  ['dashMonth','histMonth','payTillMonth'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.innerHTML)el.innerHTML=months});
+  ['dashYear','histYear','payTillYear'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.innerHTML)el.innerHTML=years});
+  document.getElementById('payTillMonth').addEventListener('change',updatePayPreview);
+  document.getElementById('payTillYear').addEventListener('change',updatePayPreview);
+  document.getElementById('payAmount').addEventListener('input',updatePayPreview);
+}
+
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mobile-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const navs=['dashboard','entry','bulk','history','payment','settings'];
+  const ni=navs.indexOf(name);
+  if(ni>=0)document.querySelectorAll('.nav-item')[ni].classList.add('active');
+  const mi=['dashboard','entry','payment','settings'];
+  const mti=mi.indexOf(name);
+  if(mti>=0)document.querySelectorAll('.mobile-tab')[mti].classList.add('active');
+  if(name==='dashboard')renderDash();
+  if(name==='history')renderHistory();
+  if(name==='payment'){renderPayHistory();updatePayPreview();}
+  if(name==='settings')renderSettings();
+  if(name==='entry'){renderDateNav();loadDayEntry();}
+  if(name==='bulk')renderCalendar();
+}
+
+// ===== CALENDAR BULK =====
+function renderCalendar(){
+  document.getElementById('calMonthLabel').textContent=`${BN_MONTHS[calMonth]} ${calYear}`;
+  const grid=document.getElementById('calGrid');
+  const today=ds(new Date());
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  let html=BN_DAYS_SHORT.map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  for(let i=0;i<firstDay;i++){
+    const d=daysInPrev-firstDay+1+i;
+    html+=`<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=dsOf(calYear,calMonth+1,d);
+    const isSelected=calSelected.has(dateStr);
+    const hasEntry=S.meals[dateStr]&&S.meals[dateStr].length>0;
+    const isToday=dateStr===today;
+    const cls=['cal-day',isSelected?'selected':'',hasEntry?'has-entry':'',isToday?'today':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" onclick="calToggleDay('${dateStr}')">
+      <div class="cal-day-num">${d}</div>
+      ${hasEntry?'<div class="cal-day-dot"></div>':''}
+    </div>`;
+  }
+  const rem=(7-(firstDay+daysInMonth)%7)%7;
+  for(let i=1;i<=rem;i++){
+    html+=`<div class="cal-day other-month"><div class="cal-day-num">${i}</div></div>`;
+  }
+  grid.innerHTML=html;
+  renderCalInfo();
+  renderCalMealSelect();
+}
+
+function calToggleDay(d){
+  if(calSelected.has(d))calSelected.delete(d);
+  else calSelected.add(d);
+  renderCalendar();
+}
+function calPrev(){if(calMonth===0){calMonth=11;calYear--;}else calMonth--;renderCalendar();}
+function calNext(){if(calMonth===11){calMonth=0;calYear++;}else calMonth++;renderCalendar();}
+
+function renderCalInfo(){
+  const el=document.getElementById('calSelInfo');
+  if(!calSelected.size){el.textContent='কোনো তারিখ নির্বাচন করা হয়নি। ক্যালেন্ডারে তারিখে ক্লিক করুন।';return;}
+  const sorted=[...calSelected].sort();
+  el.innerHTML=`<b>${calSelected.size}টি তারিখ নির্বাচিত:</b> ${sorted.map(d=>fmtShort(d)).join(', ')}`;
+}
+
+function renderCalMealSelect(){
+  const list=getMealList();
+  document.getElementById('calMealSelect').innerHTML=list.map(m=>{
+    const active=calBulkMeals.has(m.k)?'active':'';
+    const rc=m.r?'ramadan-meal':'';
+    return `<button class="cal-meal-btn ${rc} ${active}" onclick="calToggleMeal('${m.k}',this)">${m.i} ${m.k} (৳${S.prices[m.k]||0})</button>`;
+  }).join('');
+}
+
+function calToggleMeal(k,el){
+  if(calBulkMeals.has(k)){calBulkMeals.delete(k);el.classList.remove('active');}
+  else{calBulkMeals.add(k);el.classList.add('active');}
+}
+
+function applyBulkCal(){
+  const res=document.getElementById('calBulkResult');
+  if(!calSelected.size){res.textContent='কোনো তারিখ নির্বাচন করা হয়নি।';res.style.color='#a32d2d';return;}
+  if(!calBulkMeals.size){res.textContent='কোনো বেলা নির্বাচন করা হয়নি।';res.style.color='#a32d2d';return;}
+  calSelected.forEach(d=>{
+    const ex=new Set(S.meals[d]||[]);
+    calBulkMeals.forEach(m=>ex.add(m));
+    S.meals[d]=[...ex];
+  });
+  saveData();
+  res.style.color='var(--teal-dark)';
+  res.textContent=`${calSelected.size}টি তারিখে ${[...calBulkMeals].join(', ')} মিল সংরক্ষিত হয়েছে।`;
+  renderCalendar();
+}
+
+function clearCalSel(){
+  calSelected.clear();calBulkMeals.clear();
+  document.getElementById('calBulkResult').textContent='';
+  renderCalendar();
+}
+
+// ===== DASHBOARD =====
+function getPaidDates(){
+  const s=new Set();payments.forEach(p=>{if(p.coveredDates)p.coveredDates.forEach(d=>s.add(d));});return s;
+}
+
+// মোট বকেয়া = সব মিলের দাম (যেসব তারিখ coveredDates-এ নেই) + আংশিক পেমেন্টের বাকি টাকা (balance < 0)
+// balance > 0 মানে অগ্রিম দেওয়া হয়েছে, সেটাও বাদ দিতে হবে
+function getTotalBalance(){
+  // Step 1: সব পেমেন্টের net balance (paid - due)
+  // প্রতিটি পেমেন্টে totalDue = সেই সময়ে মোট দেনা, amount = যা দেওয়া হয়েছে
+  // balance = amount - totalDue (+ হলে অগ্রিম, - হলে বাকি)
+  let carryBalance = 0; // running balance across all payments
+  payments.forEach(p => {
+    const due = p.totalDue || 0;
+    const paid = p.amount || 0;
+    carryBalance += (paid - due); // + means overpaid, - means underpaid
+  });
+  return carryBalance; // if negative: user owes more; if positive: advance credit
+}
+
+function getUnpaidUpTo(endY,endM){
+  const paidDates=getPaidDates();
+  let mealAmt=0,totalMeals=0,mealCounts={};
+  Object.entries(S.meals).forEach(([d,meals])=>{
+    const[y,m]=d.split('-').map(Number);
+    if(y>endY||(y===endY&&m>endM))return;
+    if(paidDates.has(d))return;
+    meals.forEach(meal=>{mealAmt+=(S.prices[meal]||0);totalMeals++;mealCounts[meal]=(mealCounts[meal]||0)+1;});
+  });
+  // carryBalance: negative = user still owes from past partial payment, positive = advance credit
+  const carryBalance = getTotalBalance(); // e.g. -120 means 120 still owed
+  // effective total due = new meal amount - any advance credit (or + any leftover due)
+  const totalAmt = Math.max(0, mealAmt - carryBalance); // subtract advance, add leftover
+  return{totalAmt, rawMealAmt: mealAmt, carryBalance, totalMeals, mealCounts};
+}
+
+function getMonthMeals(y,m){
+  let counts={},total=0;
+  Object.entries(S.meals).forEach(([d,meals])=>{
+    const[dy,dm]=d.split('-').map(Number);
+    if(dy===y&&dm===m){meals.forEach(meal=>{counts[meal]=(counts[meal]||0)+1;total++;});}
+  });
+  return{counts,total};
+}
+function getPaidForMonth(y,m){
+  return payments.filter(p=>{const d=new Date(p.date);return d.getFullYear()===y&&(d.getMonth()+1)===m;}).reduce((s,p)=>s+p.amount,0);
+}
+
+function renderDash(){
+  initSelects();
+  const month=parseInt(document.getElementById('dashMonth').value);
+  const year=parseInt(document.getElementById('dashYear').value);
+  const{totalAmt,rawMealAmt,carryBalance,totalMeals}=getUnpaidUpTo(year,month);
+  const{counts,total}=getMonthMeals(year,month);
+  const paidAmt=getPaidForMonth(year,month);
+  const all=['সকাল','দুপুর','রাত','সেহরি','ইফতার'];
+  const active=all.filter(m=>counts[m]);
+  const bd=document.getElementById('mealBreakdown');
+  bd.innerHTML=active.length?active.map(m=>`<div class="meal-stat"><div class="meal-stat-count">${counts[m]}</div><div class="meal-stat-label">${m}</div></div>`).join('')+`<div class="meal-stat"><div class="meal-stat-count">${total}</div><div class="meal-stat-label">মোট</div></div>`:'<div style="font-size:13px;color:var(--text3);padding:6px">এই মাসে কোনো মিল নেই</div>';
+  // carryBalance < 0 → পুরনো বকেয়া আছে; carryBalance > 0 → অগ্রিম আছে
+  const prevDue = carryBalance < 0 ? Math.abs(carryBalance) : 0;
+  const prevAdvance = carryBalance > 0 ? carryBalance : 0;
+  document.getElementById('dashMetrics').innerHTML=`
+    <div class="metric metric-blue"><div class="metric-label">এই মাসে মিল</div><div class="metric-value">${total}</div><div class="metric-sub">বেলা</div></div>
+    <div class="metric metric-bg"><div class="metric-label">অপরিশোধিত মিল</div><div class="metric-value">${totalMeals}</div><div class="metric-sub">বেলা বাকি</div></div>
+    <div class="metric metric-teal"><div class="metric-label">মোট দেনা</div><div class="metric-value">৳${totalAmt.toLocaleString()}</div><div class="metric-sub">${prevDue>0?`পুরনো বকেয়া ৳${prevDue} সহ`:prevAdvance>0?`৳${prevAdvance} অগ্রিম বাদে`:'নতুন মিল মিলিয়ে'}</div></div>
+    <div class="metric metric-bg"><div class="metric-label">পরিশোধিত (এ মাসে)</div><div class="metric-value">৳${paidAmt.toLocaleString()}</div><div class="metric-sub">এই মাসের পেমেন্ট</div></div>
+    <div class="metric metric-amber"><div class="metric-label">অগ্রিম ক্রেডিট</div><div class="metric-value">৳${prevAdvance.toLocaleString()}</div><div class="metric-sub">পরবর্তী বিলে বাদ যাবে</div></div>
+    <div class="metric metric-red"><div class="metric-label">মোট বকেয়া</div><div class="metric-value">৳${totalAmt.toLocaleString()}</div><div class="metric-sub">এখনই পরিশোধযোগ্য</div></div>`;
+  const mp=payments.filter(p=>{const d=new Date(p.date);return d.getFullYear()===year&&(d.getMonth()+1)===month;});
+  const ph=document.getElementById('dashPayHistory');
+  ph.innerHTML=mp.length?[...mp].reverse().map(p=>`
+    <div class="pay-item">
+      <div class="pi-date">${new Date(p.date).toLocaleDateString('bn-BD')}</div>
+      <div class="pi-name">${p.payerName||'—'} · ${p.mealCount} বেলা</div>
+      <span class="badge ${p.method==='cash'?'badge-cash':'badge-mobile'}">${p.method==='cash'?'ক্যাশ':p.provider||'মোবাইল'}</span>
+      <div class="pi-amount">৳${p.amount.toLocaleString()}</div>
+      <button class="pi-btn" onclick="showVoucher(${payments.indexOf(p)})">ভাউচার</button>
+    </div>`).join(''):'<div class="empty">এই মাসে কোনো পেমেন্ট নেই</div>';
+}
+
+// ===== ENTRY =====
+function renderDateNav(){document.getElementById('dateLabel').textContent=fmtDate(currentDate);document.getElementById('dateInput').value=ds(currentDate);}
+function changeDate(d){currentDate.setDate(currentDate.getDate()+d);renderDateNav();loadDayEntry();}
+function onDateInput(v){const[y,m,d]=v.split('-').map(Number);currentDate=new Date(y,m-1,d);renderDateNav();loadDayEntry();}
+function loadDayEntry(){selectedMeals=new Set(S.meals[ds(currentDate)]||[]);renderMealGrid();}
+function renderMealGrid(){
+  const CHECK='<div class="meal-check"><svg class="meal-check-svg" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>';
+  document.getElementById('mealGrid').innerHTML=getMealList().map(m=>{
+    const active=selectedMeals.has(m.k)?'active':'';
+    const rc=m.r?'meal-card-ramadan':'';
+    return `<div class="meal-card ${rc} ${active}" onclick="toggleMeal('${m.k}',this)">${CHECK}<div class="meal-icon">${m.i}</div><div class="meal-card-name">${m.k}</div><div class="meal-card-price">৳${S.prices[m.k]||0}</div></div>`;
+  }).join('');
+}
+function toggleMeal(k,el){
+  if(selectedMeals.has(k)){selectedMeals.delete(k);el.classList.remove('active');}else{selectedMeals.add(k);el.classList.add('active');}
+}
+function saveEntry(){
+  const d=ds(currentDate);
+  if(selectedMeals.size===0)delete S.meals[d];else S.meals[d]=[...selectedMeals];
+  saveData();
+  const btn=document.querySelector('#page-entry .btn-primary');
+  btn.textContent='সংরক্ষিত হয়েছে ✓';btn.style.background='#0F6E56';
+  setTimeout(()=>{btn.textContent='সংরক্ষণ করুন';btn.style.background='';},1500);
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  initSelects();
+  const m=parseInt(document.getElementById('histMonth').value);
+  const y=parseInt(document.getElementById('histYear').value);
+  const paidDates=getPaidDates();
+  const entries=Object.entries(S.meals).filter(([d])=>{const[dy,dm]=d.split('-').map(Number);return dy===y&&dm===m;}).sort((a,b)=>b[0]>a[0]?1:-1);
+  const badgeMap={সকাল:'morning',দুপুর:'noon',রাত:'night',ইফতার:'iftar',সেহরি:'sehri'};
+  const list=document.getElementById('historyList');
+  if(!entries.length){list.innerHTML='<div class="empty">এই মাসে কোনো এন্ট্রি নেই</div>';return;}
+  list.innerHTML=entries.map(([d,meals])=>{
+    const amt=meals.reduce((s,m)=>s+(S.prices[m]||0),0);
+    const paid=paidDates.has(d)?'<span class="badge badge-cash" style="font-size:10px">পরিশোধিত</span>':'';
+    return `<div class="history-item">
+      <div class="hi-date">${fmtShort(d)}</div>
+      <div class="hi-meals">${meals.map(m=>`<span class="badge badge-${badgeMap[m]||'morning'}">${m}</span>`).join('')}${paid}</div>
+      <div class="hi-amount">৳${amt}</div>
+      <button class="del-btn" onclick="deleteDay('${d}')">✕</button>
+    </div>`;
+  }).join('');
+}
+function deleteDay(d){if(confirm('এই দিনের মিল মুছবেন?')){delete S.meals[d];saveData();renderHistory();}}
+
+// ===== PAYMENT =====
+function updatePayPreview(){
+  const m=parseInt(document.getElementById('payTillMonth').value);
+  const y=parseInt(document.getElementById('payTillYear').value);
+  const{totalAmt,carryBalance,totalMeals,mealCounts}=getUnpaidUpTo(y,m);
+  const custom=parseFloat(document.getElementById('payAmount').value);
+  const amt=custom||totalAmt;
+  const mealDetail=Object.entries(mealCounts).map(([k,v])=>`${k}: ${v}টি`).join(', ');
+  const carryNote=carryBalance<0?`<br><span style="color:#a32d2d">পুরনো বকেয়া ৳${Math.abs(carryBalance).toLocaleString()} সহ</span>`:carryBalance>0?`<br><span style="color:#633806">অগ্রিম ক্রেডিট ৳${carryBalance.toLocaleString()} বাদে</span>`:'';
+  document.getElementById('payPreview').innerHTML=`<b>${BN_MONTHS[m-1]} ${y}</b> পর্যন্ত মোট দেনা: <b>৳${totalAmt.toLocaleString()}</b> · <b>${totalMeals}</b> বেলা${mealDetail?` (${mealDetail})`:''}${carryNote}<br>পরিশোধ হবে: <b>৳${amt.toLocaleString()}</b>`;
+}
+function toggleProvider(){
+  document.getElementById('providerWrap').style.display=document.getElementById('payMethod').value==='mobile'?'flex':'none';
+  updatePayPreview();
+}
+function openPayModal(){
+  const payer=document.getElementById('payerName').value.trim();
+  if(!payer){alert('প্রদানকারীর নাম দিন');return;}
+  const m=parseInt(document.getElementById('payTillMonth').value);
+  const y=parseInt(document.getElementById('payTillYear').value);
+  const{totalAmt,totalMeals}=getUnpaidUpTo(y,m);
+  const custom=parseFloat(document.getElementById('payAmount').value);
+  const amt=custom||totalAmt;
+  if(!amt){alert('পরিশোধের পরিমাণ দিন বা মিল এন্ট্রি করুন');return;}
+  const method=document.getElementById('payMethod').value;
+  const provider=document.getElementById('mobileProvider').value;
+  const note=document.getElementById('payNote').value.trim();
+  pendingPay={payer,amt,method,provider,note,totalMeals,totalAmt,tillMonth:m,tillYear:y};
+  document.getElementById('confirmBody').innerHTML=`<b>${payer}</b> — ৳<b>${amt.toLocaleString()}</b> পরিশোধ করবেন<br>${BN_MONTHS[m-1]} ${y} পর্যন্ত মোট দেনা ৳${totalAmt.toLocaleString()} · ${totalMeals} বেলা<br>পদ্ধতি: ${method==='cash'?'ক্যাশ':provider}${note?` · নোট: ${note}`:''}`;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeModal(){document.getElementById('confirmModal').classList.remove('open');pendingPay=null;}
+function doPayment(){
+  if(!pendingPay)return;
+  const{payer,amt,method,provider,note,totalMeals,totalAmt,tillMonth,tillYear}=pendingPay;
+  const paidDates=getPaidDates();
+  const coveredDates=Object.keys(S.meals).filter(d=>{
+    const[y,m]=d.split('-').map(Number);
+    return(y<tillYear||(y===tillYear&&m<=tillMonth))&&!paidDates.has(d);
+  });
+  const mealCounts={};
+  coveredDates.forEach(d=>{(S.meals[d]||[]).forEach(meal=>{mealCounts[meal]=(mealCounts[meal]||0)+1;});});
+  // totalDue = effective total owed at time of payment (মিল খরচ + পুরনো বকেয়া বা - অগ্রিম)
+  const rec={id:'V'+Date.now(),date:new Date().toISOString(),payerName:payer,amount:amt,totalDue:totalAmt,method,provider:method==='mobile'?provider:'',note,mealCount:totalMeals,mealCounts,coveredDates};
+  payments.push(rec);savePays();closeModal();
+  renderPayHistory();updatePayPreview();
+  showVoucher(payments.length-1);
+}
+function renderPayHistory(){
+  const ph=document.getElementById('paymentHistory');
+  if(!payments.length){ph.innerHTML='<div class="empty">কোনো পেমেন্ট ইতিহাস নেই</div>';return;}
+  ph.innerHTML=[...payments].reverse().map((p,ri)=>{
+    const idx=payments.length-1-ri;
+    return `<div class="pay-item">
+      <div class="pi-date">${new Date(p.date).toLocaleDateString('bn-BD')}</div>
+      <div class="pi-name">${p.payerName||'—'} · ${p.mealCount} বেলা</div>
+      <span class="badge ${p.method==='cash'?'badge-cash':'badge-mobile'}">${p.method==='cash'?'ক্যাশ':p.provider||'মোবাইল'}</span>
+      <div class="pi-amount">৳${p.amount.toLocaleString()}</div>
+      <button class="pi-btn" onclick="showVoucher(${idx})">ভাউচার</button>
+    </div>`;
+  }).join('');
+}
+
+// ===== VOUCHER =====
+function buildVoucherHTML(p){
+  const d=new Date(p.date);
+  const dateStr=`${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const timeStr=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const mc=p.mealCounts||{};
+  const mealOrder=['সকাল','সেহরি','দুপুর','ইফতার','রাত'];
+  const priceMap=S.prices;
+  let tableRows='',detailTotal=0;
+  mealOrder.forEach(meal=>{
+    if(!mc[meal])return;
+    const count=mc[meal];
+    const unitPrice=priceMap[meal]||0;
+    const rowAmt=count*unitPrice;
+    detailTotal+=rowAmt;
+    tableRows+=`<tr><td>${meal}</td><td style="text-align:center">${count} বেলা</td><td style="text-align:right">৳${unitPrice.toLocaleString()}</td><td style="text-align:right">৳${rowAmt.toLocaleString()}</td></tr>`;
+  });
+  const paid=p.amount;
+  const due=p.totalDue||detailTotal;
+  const balance=paid-due;
+  let balanceRow='',stampHTML='';
+  if(balance===0){
+    balanceRow=`<div class="v-balance-row"><span>মোট দেনা</span><span>৳${due.toLocaleString()}</span></div>`;
+    stampHTML=`<div class="v-paid-stamp"><div class="v-paid-inner"><div class="v-paid-text">পরিশোধিত</div><div class="v-paid-sub">PAID IN FULL</div></div></div>`;
+  } else if(balance>0){
+    balanceRow=`<div class="v-balance-row"><span>মোট দেনা</span><span>৳${due.toLocaleString()}</span></div><div class="v-balance-row"><span class="v-balance-advance">অগ্রিম পরিশোধ</span><span class="v-balance-advance">+ ৳${balance.toLocaleString()}</span></div>`;
+    stampHTML=`<div class="v-advance-stamp"><div class="v-advance-inner"><div class="v-advance-text">অগ্রিম পরিশোধ</div><div class="v-advance-sub">ADVANCE PAYMENT</div></div></div>`;
+  } else {
+    balanceRow=`<div class="v-balance-row"><span>মোট দেনা</span><span>৳${due.toLocaleString()}</span></div><div class="v-balance-row"><span class="v-balance-due">বাকি আছে</span><span class="v-balance-due">৳${Math.abs(balance).toLocaleString()}</span></div>`;
+    stampHTML=`<div class="v-due-stamp"><div class="v-due-inner"><div class="v-due-text">বকেয়া আছে</div><div class="v-due-sub">BALANCE DUE: ৳${Math.abs(balance).toLocaleString()}</div></div></div>`;
+  }
+  return `
+    <div class="v-header">
+      <div><div class="v-org">মিল ট্র্যাকার</div><div class="v-sub">খাবারের বিল ব্যবস্থাপনা</div></div>
+      <div><div class="v-label">Payment Voucher</div><div class="v-no">${p.id||'V0'}</div></div>
+    </div>
+    <div class="v-meta-grid">
+      <div><div class="v-meta-key">তারিখ</div><div class="v-meta-val">${dateStr}</div></div>
+      <div><div class="v-meta-key">সময়</div><div class="v-meta-val">${timeStr}</div></div>
+      <div><div class="v-meta-key">প্রদানকারী</div><div class="v-meta-val">${p.payerName||'—'}</div></div>
+      <div><div class="v-meta-key">পদ্ধতি</div><div class="v-meta-val"><span class="v-method-badge ${p.method==='cash'?'v-cash':'v-mobile'}">${p.method==='cash'?'ক্যাশ':p.provider||'মোবাইল'}</span></div></div>
+    </div>
+    <table class="v-table">
+      <thead><tr><th>বেলা</th><th style="text-align:center">সংখ্যা</th><th style="text-align:right">একক মূল্য</th><th style="text-align:right">মোট</th></tr></thead>
+      <tbody>${tableRows||`<tr><td colspan="4" style="text-align:center;color:#888">মিলের বিবরণ পাওয়া যায়নি</td></tr>`}</tbody>
+    </table>
+    <div class="v-total-box">
+      <div class="v-total-main">
+        <span class="v-total-label">পরিশোধকৃত টাকা</span>
+        <span class="v-total-amt">৳${paid.toLocaleString()}</span>
+      </div>
+      ${balanceRow}
+    </div>
+    ${stampHTML}
+    ${p.note?`<div class="v-note-box"><div class="v-note-key">নোট</div><div class="v-note-val">${p.note}</div></div>`:''}
+  `;
+}
+
+let currentVoucherIdx=0;
+function showVoucher(idx){
+  currentVoucherIdx=idx;
+  const p=payments[idx];if(!p)return;
+  document.getElementById('voucherDoc').innerHTML=buildVoucherHTML(p);
+  // Make sure we're on payment page so overlay is visible
+  goPage('payment');
+  document.getElementById('voucherOverlay').classList.add('open');
+  setTimeout(()=>{document.getElementById('voucherOverlay').scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+function closeVoucher(){document.getElementById('voucherOverlay').classList.remove('open');}
+
+const PRINT_CSS=`@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Hind Siliguri',sans-serif;background:#f5f5f5;padding:20px}
+.voucher-doc{background:#fff;border-radius:16px;padding:2rem 2.2rem;max-width:540px;margin:0 auto;border:1px solid #ddd;color:#1a1a1a}
+.v-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:2px solid #1D9E75}
+.v-org{font-size:20px;font-weight:700;color:#085041}.v-sub{font-size:11px;color:#888;margin-top:3px}
+.v-label{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;text-align:right}.v-no{font-size:13px;font-weight:700;color:#1D9E75;margin-top:2px;text-align:right}
+.v-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8faf8;border-radius:10px;padding:1rem;margin-bottom:1.5rem}
+.v-meta-key{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.v-meta-val{font-size:13px;font-weight:600}
+.v-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem}
+.v-table th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#888;padding:7px 8px;border-bottom:1px solid #e8e8e8;text-align:left}
+.v-table td{font-size:13px;padding:8px 8px;border-bottom:1px solid #f4f4f4}
+.v-table td:last-child,.v-table th:last-child{text-align:right}
+.v-total-box{background:#E1F5EE;border-radius:10px;padding:14px 18px;margin-bottom:1.2rem}
+.v-total-main{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.v-total-label{font-size:13px;color:#085041;font-weight:600}.v-total-amt{font-size:24px;font-weight:700;color:#085041}
+.v-balance-row{display:flex;justify-content:space-between;font-size:12px;padding-top:8px;margin-top:8px;border-top:1px solid #b8dfd0}
+.v-balance-ok{color:#085041;font-weight:600}.v-balance-due{color:#a32d2d;font-weight:600}.v-balance-advance{color:#633806;font-weight:600}
+.v-method-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600}.v-cash{background:#EAF3DE;color:#27500A}.v-mobile{background:#E6F1FB;color:#0C447C}
+.v-paid-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}.v-paid-inner{display:inline-block;border:3px solid #1D9E75;border-radius:10px;padding:8px 32px}
+.v-paid-text{font-size:22px;font-weight:700;color:#085041;letter-spacing:4px}.v-paid-sub{font-size:11px;color:#0F6E56;letter-spacing:1px;margin-top:2px}
+.v-due-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}.v-due-inner{display:inline-block;border:3px solid #E24B4A;border-radius:10px;padding:8px 32px}
+.v-due-text{font-size:22px;font-weight:700;color:#791F1F;letter-spacing:4px}.v-due-sub{font-size:11px;color:#a32d2d;letter-spacing:1px;margin-top:2px}
+.v-advance-stamp{text-align:center;padding:16px 0;margin-bottom:1.2rem}.v-advance-inner{display:inline-block;border:3px solid #BA7517;border-radius:10px;padding:8px 32px}
+.v-advance-text{font-size:20px;font-weight:700;color:#633806;letter-spacing:2px}.v-advance-sub{font-size:11px;color:#BA7517;letter-spacing:1px;margin-top:2px}
+.v-note-box{background:#f8faf8;border-radius:8px;padding:10px 14px;margin-bottom:1.5rem}.v-note-key{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.v-note-val{font-size:13px}`;
+
+function printVoucher(){
+  const p=payments.find((_,i)=>i===currentVoucherIdx)||payments[payments.length-1];
+  const w=window.open('','_blank','width=640,height=800');
+  w.document.write(`<!DOCTYPE html><html><head><title>Payment Voucher</title><style>${PRINT_CSS}</style></head><body><div class="voucher-doc">${document.getElementById('voucherDoc').innerHTML}</div></body></html>`);
+  w.document.close();setTimeout(()=>w.print(),500);
+}
+function savePDF(){
+  const w=window.open('','_blank','width=640,height=800');
+  w.document.write(`<!DOCTYPE html><html><head><title>Payment Voucher</title><style>${PRINT_CSS}@media print{body{margin:0;padding:0;background:#fff}.voucher-doc{border:none;border-radius:0;max-width:100%}}</style></head><body><div class="voucher-doc">${document.getElementById('voucherDoc').innerHTML}</div><script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.close();
+}
+// ===== SETTINGS =====
+function renderSettings(){
+  const all=['সকাল','দুপুর','রাত','ইফতার','সেহরি'];
+  document.getElementById('pricesGrid').innerHTML=all.map(m=>`<div class="price-item"><div class="price-label">${m}</div><div class="price-input-wrap"><input type="number" min="0" max="9999" value="${S.prices[m]||0}" onchange="updatePrice('${m}',this.value)" style="max-width:80px"><span>টাকা</span></div></div>`).join('');
+  document.getElementById('ramadanToggle').checked=S.ramadan;
+}
+function updatePrice(k,v){S.prices[k]=parseInt(v)||0;saveData();}
+function toggleRamadan(){
+  S.ramadan=document.getElementById('ramadanToggle').checked;
+  saveData();renderMealGrid();renderCalMealSelect();
+  document.getElementById('ramadanPill').style.display=S.ramadan?'block':'none';
+}
+function clearMeals(){if(confirm('সব মিল ডেটা মুছে ফেলবেন?')){S.meals={};saveData();alert('মুছে ফেলা হয়েছে।');}}
+function clearPayments(){if(confirm('সব পেমেন্ট ইতিহাস মুছবেন?')){payments=[];savePays();alert('মুছে ফেলা হয়েছে।');}}
+
+loadData();
+initSelects();
+renderDash();
+renderDateNav();
+loadDayEntry();
+if(S.ramadan)document.getElementById('ramadanPill').style.display='block';
+document.getElementById('payMethod').addEventListener('change',toggleProvider);
+document.getElementById('payAmount').addEventListener('input',updatePayPreview);
+</script>
+</body>
+</html>
